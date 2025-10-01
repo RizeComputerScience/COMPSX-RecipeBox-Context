@@ -1,7 +1,21 @@
 import { useEffect, useState } from 'react';
+// Import the custom hook to use the CookList context
+import { useCookList } from '../contexts/CookListContext';
 
 function RecipeCard({ recipe }) {
+  // Use context to manage "Want to Cook" list
+  const { addToCookList, removeFromCookList, isInCookList } = useCookList();
   const [isFavorite, setIsFavorite] = useState(false);
+  // Check if the recipe is already in the "Want to Cook" list
+  const inCookList = isInCookList(recipe.id);
+
+  const handleCookListClick = () => {
+    if (inCookList) {
+      removeFromCookList(recipe.id);
+    } else {
+      addToCookList(recipe);
+    }
+  };
 
   useEffect(() => {
     const favorites = JSON.parse(localStorage.getItem('favoriteRecipe')) || [];
@@ -42,6 +56,13 @@ function RecipeCard({ recipe }) {
           onClick={toggleFavorite}
         >
           {isFavorite ? '♥ Remove from Favorites' : '♡ Add to Favorites'}
+        </button>
+        {/* 4. Implement button that adds and removes element from context */}
+        <button 
+          className={`cook-list-button ${inCookList ? 'added' : ''}`}
+          onClick={handleCookListClick}
+        >
+          {inCookList ? '✓ Want to Cook' : '+ Want to Cook'}
         </button>
       </div>
     </div>
